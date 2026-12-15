@@ -1,5 +1,5 @@
 # whenever this is changed, the checksum file needs to be updated
-version = 0.3.0
+version = 0.4.0
 crate = pam-bindings
 
 rust-pam-bindings.spec: rust2rpm.toml
