@@ -1,0 +1,52 @@
+From 42537fd94ed04065e5ccdee9c1f58419703ec714 Mon Sep 17 00:00:00 2001
+From: Noa Resare <noa@resare.com>
+Date: Thu, 17 Dec 2026 08:45:54 +0000
+Subject: [PATCH] Have the integration test harness be smarter about finding
+ modules
+
+The integration test harness makes some assumptions about where in
+the target directory the test modules will be located relative to
+the integation test binary. The rust toolchain in 1.100.0 and later
+changes the output layout. With this change the harness can handle
+both the old and new layout.
+
+Closes #61
+---
+ pam/tests/integration/harness.rs | 23 ++++++++++++++++-------
+ 1 file changed, 16 insertions(+), 7 deletions(-)
+
+diff --git a/pam/tests/integration/harness.rs b/pam/tests/integration/harness.rs
+index 692ae76..dc8ab1c 100644
+--- pam/tests/integration/harness.rs
++++ pam/tests/integration/harness.rs
+@@ -65,11 +65,20 @@ fn example_module_path(name: &str) -> PathBuf {
+         assert!(status.success());
+     });
+ 
+-    std::env::current_exe()
+-        .unwrap()
+-        .parent()
+-        .and_then(|deps| deps.parent())
+-        .unwrap()
+-        .join("examples")
+-        .join(format!("lib{name}.so"))
++    let exe = std::env::current_exe().unwrap();
++    let target = exe
++        .ancestors()
++        .find(|dir| dir.file_name().is_some_and(|name| name == "target"))
++        .expect("test executable is not inside a target directory");
++    exe.ancestors()
++        .skip(1)
++        .take_while(|dir| *dir != target)
++        .map(|dir| dir.join("examples").join(format!("lib{name}.so")))
++        .find(|path| path.is_file())
++        .unwrap_or_else(|| {
++            panic!(
++                "could not find module {name} in an ancestor of {}",
++                exe.display()
++            )
++        })
+ }
+-- 
+2.53.0
+
