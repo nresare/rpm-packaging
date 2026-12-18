@@ -1,7 +1,7 @@
-[package]
-extra-patches = [
-  { number = 2, file = "0001-Have-the-integration-test-harness-be-smarter-about-f.patch"},
-]
+[[package.extra-patches]]
+number = 0
+file = "0001-Have-the-integration-test-harness-be-smarter-about-f.patch"
+comments = ["Submitted upstream as https://github.com/lvkv/pam-rs/pull/62"]
 
 [requires]
 build = ["pam-devel", "pamtester", "bubblewrap"]
