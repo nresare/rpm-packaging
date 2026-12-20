@@ -3,6 +3,12 @@ cargo-install-lib = false
 suppress-cdylib-install-fixme = true
 extra-files = ["%{_libdir}/security/pam_ssh_agent.so"]
 
+[[package.extra-patches]]
+number = 0
+file = "pam-ssh-agent-fix-metadata.diff"
+comments = ["Grab latest pam-bindings as 0.3 is not available"]
+
+
 [scripts.install]
 post = [
   "install -d -m 755 %{buildroot}%{_libdir}/security",
